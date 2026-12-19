@@ -7,7 +7,7 @@ import google.generativeai as genai
 import database as db
 import ui_design as ui
 
-st.set_page_config(page_title="حارس - للأمن السيبراني", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="حارس - للأمن السيبراني", page_icon="🛡️", layout="wide", initial_sidebar_state="collapsed")
 DEFAULT_API_KEY = ""
 tpl = ui.apply_theme()
 
