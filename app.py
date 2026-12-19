@@ -25,6 +25,10 @@ def tts_audio(text):
 
 # --- 1. الواجهة الخارجية الترحيبية للمشروع (Landing Page) ---
 if not st.session_state.logged_in and not st.session_state.show_login:
+    _, col_img, _ = st.columns((1.5, 1, 1.5))
+    with col_img:
+        st.image("poster.png", use_container_width=True)
+
     _, c_theme = st.columns((3, 1))
     with c_theme:
         btn_lbl = "☀️ الوضع النهاري" if st.session_state.dark_mode else "🌙 الوضع الليلي"
