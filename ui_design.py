@@ -5,20 +5,13 @@ def apply_theme():
     if 'dark_mode' not in st.session_state:
         st.session_state.dark_mode = False
 
-    col_space, col_btn = st.columns((3, 1))
-    with col_btn:
-        btn_label = "☀️ النهاري" if st.session_state.dark_mode else "🌙 الليلي"
-        if st.button(btn_label, key="main_theme_toggle", use_container_width=True):
-            st.session_state.dark_mode = not st.session_state.dark_mode
-            st.rerun()
-
     if st.session_state.dark_mode:
-        bg, grid_color, sidebar_bg, txt = "#070b14", "rgba(0, 212, 255, 0.12)", "#0d1321", "#f8fafc"
+        bg, grid_color, txt = "#070b14", "rgba(0, 212, 255, 0.12)", "#f8fafc"
         input_bg, card, alert_bg, brd = "#1e293b", "#111827", "#1e293b", "#00d4ff"
         grad = "linear-gradient(135deg, #000428 0%, #004e92 100%)"
         tpl = "plotly_dark"
     else:
-        bg, grid_color, sidebar_bg, txt = "#f0f4f8", "rgba(47, 128, 237, 0.10)", "#e2e8f0", "#0f172a"
+        bg, grid_color, txt = "#f0f4f8", "rgba(47, 128, 237, 0.10)", "#0f172a"
         input_bg, card, alert_bg, brd = "#ffffff", "#ffffff", "#dbeafe", "#2f80ed"
         grad = "linear-gradient(135deg, #091e3a 0%, #2f80ed 100%)"
         tpl = "plotly_white"
@@ -45,8 +38,9 @@ def apply_theme():
             text-align: right;
         }}
 
-        section[data-testid="stSidebar"] {{ background-color: {sidebar_bg} !important; z-index: 999 !important; }}
-        section[data-testid="stSidebar"] * {{ color: {txt} !important; }}
+        /* إخفاء الشريط الجانبي تماماً لمنع تداخل الكلام على الموبايل */
+        section[data-testid="stSidebar"], button[data-testid="collapsedControl"] {{ display: none !important; }}
+
         div[data-testid="stAlert"] {{ background-color: {alert_bg} !important; border: 1px solid {brd} !important; }}
         div[data-testid="stAlert"] * {{ color: {txt} !important; }}
 
@@ -56,17 +50,16 @@ def apply_theme():
         div[data-baseweb="input"] svg, button[aria-label*="password"] svg {{ fill: {txt} !important; color: {txt} !important; }}
 
         p, h1, h2, h3, h4, label, span {{ color: {txt} !important; direction: rtl; text-align: right; word-wrap: break-word !important; }}
-        .main-header {{ background: {grad} !important; padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 20px; }}
+        .main-header {{ background: {grad} !important; padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 15px; }}
         .main-header h1, .main-header h2, .main-header p {{ color: #ffffff !important; text-align: center !important; }}
         .feature-card {{ background-color: {card} !important; border-right: 5px solid {brd}; padding: 15px; border-radius: 12px; margin-bottom: 12px; }}
         .stButton>button {{ background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%) !important; color: #091e3a !important; border-radius: 10px !important; font-weight: bold !important; border: none !important; }}
 
-        /* تنسيق خاص لشاشات الهواتف المحمولة لمنع تراكب الكلام */
         @media (max-width: 768px) {{
-            .main-header h1 {{ font-size: 1.4rem !important; }}
-            .main-header h2 {{ font-size: 1.2rem !important; }}
-            .main-header p {{ font-size: 0.9rem !important; }}
-            .block-container {{ padding: 1rem 0.8rem !important; }}
+            .main-header h1 {{ font-size: 1.35rem !important; }}
+            .main-header h2 {{ font-size: 1.15rem !important; }}
+            .main-header p {{ font-size: 0.85rem !important; }}
+            .block-container {{ padding: 1rem 0.7rem !important; }}
             button[data-baseweb="tab"] {{ font-size: 0.8rem !important; padding: 6px 8px !important; }}
         }}
         </style>

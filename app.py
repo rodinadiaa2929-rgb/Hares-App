@@ -7,7 +7,7 @@ import google.generativeai as genai
 import database as db
 import ui_design as ui
 
-st.set_page_config(page_title="حارس - للأمن السيبراني", page_icon="🛡️", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="حارس - للأمن السيبراني", page_icon="🛡️", layout="wide")
 DEFAULT_API_KEY = ""
 tpl = ui.apply_theme()
 
@@ -21,18 +21,26 @@ def tts_audio(text):
     fp.seek(0)
     return fp
 
+# شريط علوي أنيق للتحكم بالمظهر والحساب (بدلاً من الشريط الجانبي)
 if not st.session_state.logged_in:
+    _, c_theme = st.columns((3, 1))
+    with c_theme:
+        btn_lbl = "☀️ الوضع النهاري" if st.session_state.dark_mode else "🌙 الوضع الليلي"
+        if st.button(btn_lbl, key="top_theme_login", use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+
     st.markdown('<div class="main-header"><h1>🛡️ منصة حارس للأمن السيبراني والمواطنة الرقمية</h1><p>حماية الأسرة المصرية من التصيد الاحتيالي والشائعات</p></div>', unsafe_allow_html=True)
-    _, c2, _ = st.columns([1, 2, 1])
+    _, c2, _ = st.columns((1, 2, 1))
     with c2:
-        t1, t2 = st.tabs(["🔐 تسجيل الدخول", "📝 إنشاء حساب جديد"])
+        t1, t2 = st.tabs(("🔐 تسجيل الدخول", "📝 إنشاء حساب جديد"))
         with t1:
             u = st.text_input("اسم المستخدم", key="lu")
             p = st.text_input("كلمة المرور", type="password", key="lp")
             if st.button("دخول للمنصة", use_container_width=True):
-                role = db.login_user(u, p)
+                role = db.login_user(u.strip(), p.strip())
                 if role:
-                    st.session_state.logged_in, st.session_state.username, st.session_state.role = True, u, role
+                    st.session_state.logged_in, st.session_state.username, st.session_state.role = True, u.strip(), role
                     st.rerun()
                 else:
                     st.error("❌ بيانات الدخول غير صحيحة!")
@@ -40,19 +48,31 @@ if not st.session_state.logged_in:
             nu = st.text_input("اختر اسم مستخدم", key="ru")
             np = st.text_input("اختر كلمة مرور", type="password", key="rp")
             if st.button("إنشاء الحساب", use_container_width=True):
-                if nu and np and db.register_user(nu, np):
+                if nu and np and db.register_user(nu.strip(), np.strip()):
                     st.success("✅ تم إنشاء الحساب! سجل دخولك الآن.")
                 else:
                     st.warning("⚠️ تأكد من البيانات أو اختر اسماً آخر.")
 else:
-    st.sidebar.markdown(f"### 👋 أهلاً، {st.session_state.username}")
-    st.sidebar.info(f"**الصلاحية:** {'مدير النظام 👑' if st.session_state.role == 'admin' else 'مستخدم محمي 🛡️'}")
-    api_key = st.sidebar.text_input("مفتاح Gemini AI", value=DEFAULT_API_KEY, type="password")
-    if st.sidebar.button("🚪 تسجيل الخروج", use_container_width=True):
-        st.session_state.logged_in = False
-        st.rerun()
-
     st.markdown('<div class="main-header"><h2>🛡️ لوحة الحماية الذكية - نظام حارس</h2><p>مدعوم بالذكاء الاصطناعي وتحليل البيانات</p></div>', unsafe_allow_html=True)
+
+    # شريط التحكم العلوي المتجاوب للموبايل واللابتوب
+    col_u, col_t, col_out = st.columns((2, 1, 1))
+    with col_u:
+        role_ar = "مدير النظام 👑" if st.session_state.role == 'admin' else "مستخدم محمي 🛡️"
+        st.info(f"👋 أهلاً **{st.session_state.username}** ({role_ar})")
+    with col_t:
+        btn_lbl = "☀️ النهاري" if st.session_state.dark_mode else "🌙 الليلي"
+        if st.button(btn_lbl, key="top_theme_main", use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+    with col_out:
+        if st.button("🚪 خروج", use_container_width=True):
+            st.session_state.logged_in = False
+            st.rerun()
+
+    with st.expander("⚙️ إعدادات الذكاء الاصطناعي (إدخال مفتاح Gemini AI)"):
+        api_key = st.text_input("مفتاح Gemini AI", value=DEFAULT_API_KEY, type="password")
+
     titles = ["🔗 فحص الروابط", "💬 كاشف النصب (AI)", "🔑 كلمة المرور", "🎓 أكاديمية الوعي"] + (["📊 لوحة البيانات"] if st.session_state.role == 'admin' else [])
     tabs = st.tabs(titles)
 
@@ -61,14 +81,14 @@ else:
         url = st.text_input("الصق الرابط هنا:")
         if st.button("فحص الرابط"):
             if url:
-                bad = ["free", "win", "prize", "bank", "login", "verify", "bit.ly", "هدية", "اربح"]
+                bad = ("free", "win", "prize", "bank", "login", "verify", "bit.ly", "هدية", "اربح")
                 if not url.startswith("https://"):
                     risk, sc, msg = "مرتفع", 90, "🚨 تحذير! الرابط غير مشفر (لا يبدأ بـ HTTPS)."
                 elif any(w in url.lower() for w in bad):
                     risk, sc, msg = "متوسط", 65, "⚠️ تنبيه! الرابط يحتوي على كلمات تصيد احتيالي."
                 else:
                     risk, sc, msg = "منخفض", 15, "✅ الرابط مشفر وآمن مبدئياً."
-                c1, c2 = st.columns([1.2, 1])
+                c1, c2 = st.columns((1.2, 1))
                 with c1:
                     if risk == "منخفض": st.success(msg)
                     elif risk == "متوسط": st.warning(msg)
@@ -88,15 +108,15 @@ else:
                         try:
                             genai.configure(api_key=api_key)
                             res = genai.GenerativeModel('gemini-1.5-flash').generate_content(f"خبير أمن سيبراني مصري: حلل هذا النص باختصار بالعربية: {txt_in}").text
-                            risk, sc = "تحليل ذكي", (85 if any(w in res for w in ["نصب", "احتيال", "شائعة", "خطر"]) else 20)
+                            risk, sc = "تحليل ذكي", (85 if any(w in res for w in ("نصب", "احتيال", "شائعة", "خطر")) else 20)
                         except Exception as e:
                             res, risk, sc = f"⚠️ خطأ: {e}", "خطأ", 50
                     else:
-                        if any(w in txt_in for w in ["كود", "OTP", "مبروك", "جائزة", "البريد", "فودافون كاش"]):
+                        if any(w in txt_in for w in ("كود", "OTP", "مبروك", "جائزة", "البريد", "فودافون كاش")):
                             risk, sc, res = "مرتفع", 92, "🚨 تحذير شديد: رسالة نصب واضحة!"
                         else:
                             risk, sc, res = "منخفض", 15, "✅ النص يبدو آمناً مبدئياً."
-                    c1, c2 = st.columns([1.3, 1])
+                    c1, c2 = st.columns((1.3, 1))
                     with c1:
                         st.info(res)
                         st.audio(tts_audio(res), format="audio/mp3")
@@ -108,7 +128,7 @@ else:
         st.subheader("🔑 فاحص قوة كلمة المرور")
         pw = st.text_input("اكتب كلمة مرور لاختبارها:", type="password")
         if pw:
-            s = sum([len(pw) >= 8, bool(re.search(r"[A-Z]", pw)), bool(re.search(r"[0-9]", pw)), bool(re.search(r"[!@#$%^&*]", pw))])
+            s = sum((len(pw) >= 8, bool(re.search(r"[A-Z]", pw)), bool(re.search(r"[0-9]", pw)), bool(re.search(r"[!@#$%^&*]", pw))))
             st.progress(s / 4)
             if s == 4: st.success("💪 كلمة مرور قوية جداً!")
             elif s >= 2: st.warning("⚠️ متوسطة: أضف أحرفاً كبيرة وأرقاماً ورموزاً.")
