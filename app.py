@@ -13,6 +13,8 @@ tpl = ui.apply_theme()
 
 if 'logged_in' not in st.session_state:
     st.session_state.logged_in, st.session_state.username, st.session_state.role = False, "", ""
+if 'show_login' not in st.session_state:
+    st.session_state.show_login = False
 
 def tts_audio(text):
     tts = gTTS(text=re.sub(r'[*#🚨✅⚠️]', '', text), lang='ar')
@@ -21,16 +23,54 @@ def tts_audio(text):
     fp.seek(0)
     return fp
 
-# شريط علوي أنيق للتحكم بالمظهر والحساب (بدلاً من الشريط الجانبي)
-if not st.session_state.logged_in:
+# --- 1. الواجهة الخارجية الترحيبية للمشروع (Landing Page) ---
+if not st.session_state.logged_in and not st.session_state.show_login:
     _, c_theme = st.columns((3, 1))
     with c_theme:
         btn_lbl = "☀️ الوضع النهاري" if st.session_state.dark_mode else "🌙 الوضع الليلي"
-        if st.button(btn_lbl, key="top_theme_login", use_container_width=True):
+        if st.button(btn_lbl, key="landing_theme", use_container_width=True):
             st.session_state.dark_mode = not st.session_state.dark_mode
             st.rerun()
 
-    st.markdown('<div class="main-header"><h1>🛡️ منصة حارس للأمن السيبراني والمواطنة الرقمية</h1><p>حماية الأسرة المصرية من التصيد الاحتيالي والشائعات</p></div>', unsafe_allow_html=True)
+    st.markdown("""
+        <div class="main-header">
+            <h1>🛡️ منصة حارس (Hares AI)</h1>
+            <h3>درعك الذكي للأمن السيبراني والمواطنة الرقمية</h3>
+            <p>منصة عربية متكاملة لحماية الأسرة المصرية والأطفال وكبار السن من الروابط الخبيثة، رسائل النصب الإلكتروني، والشائعات المضللة.</p>
+        </div>
+    """, unsafe_allow_html=True)
+
+    _, col_cta, _ = st.columns((1, 2, 1))
+    with col_cta:
+        if st.button("🚀 ابدأ الحماية الآن (تسجيل الدخول / حساب جديد)", use_container_width=True):
+            st.session_state.show_login = True
+            st.rerun()
+
+    st.markdown("### ✨ ماذا يقدم لك نظام حارس؟")
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown('<div class="feature-card"><h4>🔗 فاحص الروابط الذكي</h4><p>يكشف الروابط غير المشفرة وروابط التصيد الاحتيالي قبل الضغط عليها وسرقة بياناتك.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature-card"><h4>🔊 دعم كبار السن وذوي الهمم</h4><p>تحويل نتائج الفحص والتحذيرات إلى صوت عربي مسموع بضغطة زر لسهولة الاستخدام.</p></div>', unsafe_allow_html=True)
+    with c2:
+        st.markdown('<div class="feature-card"><h4>🤖 كاشف النصب والشائعات (AI)</h4><p>يحلل الرسائل المشبوهة باللهجة المصرية ويكشف الخدع البنكية والأخبار الكاذبة فوراً.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature-card"><h4>🎓 أكاديمية الوعي الرقمي</h4><p>فيديوهات وإرشادات مبسطة لتعزيز ثقافة الأمان الرقمي والمصادقة الثنائية.</p></div>', unsafe_allow_html=True)
+
+    st.info("🏆 مشروع مشارك في جائزة الدولة للمبدع الصغير — مجال التطبيقات والمواقع الإلكترونية (الأمن السيبراني والمواطنة الرقمية).")
+
+# --- 2. شاشة تسجيل الدخول وإنشاء الحساب ---
+elif not st.session_state.logged_in and st.session_state.show_login:
+    c_back, _, c_theme = st.columns((1.5, 2, 1.5))
+    with c_back:
+        if st.button("⬅️ العودة للواجهة", use_container_width=True):
+            st.session_state.show_login = False
+            st.rerun()
+    with c_theme:
+        btn_lbl = "☀️ النهاري" if st.session_state.dark_mode else "🌙 الليلي"
+        if st.button(btn_lbl, key="login_theme", use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+
+    st.markdown('<div class="main-header"><h2>🔐 بوابة الدخول الآمن - منصة حارس</h2><p>سجل دخولك للوصول إلى أدوات الفحص الذكية</p></div>', unsafe_allow_html=True)
     _, c2, _ = st.columns((1, 2, 1))
     with c2:
         t1, t2 = st.tabs(("🔐 تسجيل الدخول", "📝 إنشاء حساب جديد"))
@@ -52,10 +92,11 @@ if not st.session_state.logged_in:
                     st.success("✅ تم إنشاء الحساب! سجل دخولك الآن.")
                 else:
                     st.warning("⚠️ تأكد من البيانات أو اختر اسماً آخر.")
+
+# --- 3. لوحة التحكم الرئيسية بعد تسجيل الدخول ---
 else:
     st.markdown('<div class="main-header"><h2>🛡️ لوحة الحماية الذكية - نظام حارس</h2><p>مدعوم بالذكاء الاصطناعي وتحليل البيانات</p></div>', unsafe_allow_html=True)
 
-    # شريط التحكم العلوي المتجاوب للموبايل واللابتوب
     col_u, col_t, col_out = st.columns((2, 1, 1))
     with col_u:
         role_ar = "مدير النظام 👑" if st.session_state.role == 'admin' else "مستخدم محمي 🛡️"
@@ -68,6 +109,7 @@ else:
     with col_out:
         if st.button("🚪 خروج", use_container_width=True):
             st.session_state.logged_in = False
+            st.session_state.show_login = False
             st.rerun()
 
     with st.expander("⚙️ إعدادات الذكاء الاصطناعي (إدخال مفتاح Gemini AI)"):
