@@ -55,8 +55,6 @@ if not st.session_state.logged_in and not st.session_state.show_login:
         st.markdown('<div class="feature-card"><h4>🤖 كاشف النصب والشائعات (AI)</h4><p>يحلل الرسائل المشبوهة باللهجة المصرية ويكشف الخدع البنكية والأخبار الكاذبة فوراً.</p></div>', unsafe_allow_html=True)
         st.markdown('<div class="feature-card"><h4>🎓 أكاديمية الوعي الرقمي</h4><p>فيديوهات وإرشادات مبسطة لتعزيز ثقافة الأمان الرقمي والمصادقة الثنائية.</p></div>', unsafe_allow_html=True)
 
-    st.info("🏆 مشروع مشارك في جائزة الدولة للمبدع الصغير — مجال التطبيقات والمواقع الإلكترونية (الأمن السيبراني والمواطنة الرقمية).")
-
 # --- 2. شاشة تسجيل الدخول وإنشاء الحساب ---
 elif not st.session_state.logged_in and st.session_state.show_login:
     c_back, _, c_theme = st.columns((1.5, 2, 1.5))
