@@ -11,8 +11,17 @@ import database as db
 
 st.set_page_config(page_title="Hares AI - حارس", page_icon="poster.png", layout="wide")
 
-for k, v in [('logged_in', False), ('username', ''), ('role', ''), ('show_login', False), ('login_attempts', 0), ('lang', 'ar'), ('dark_mode', True), ('splash_done', False)]:
+for k, v in [('logged_in', False), ('username', ''), ('role', ''), ('show_login', False), ('login_attempts', 0), ('lang', 'ar'), ('dark_mode', True), ('splash_done', False), ('otp_stage', False), ('otp_code', ''), ('pending_user', ''), ('pending_role', ''), ('remember_me', False)]:
     if k not in st.session_state: st.session_state[k] = v
+
+# استعادة الجلسة تلقائياً على الهاتف إذا كان خيار "تذكرني" مفعلاً
+if not st.session_state.logged_in and "user" in st.query_params:
+    saved_u = st.query_params["user"]
+    conn = sqlite3.connect('hares.db'); c = conn.cursor()
+    c.execute("SELECT role FROM users_v2 WHERE username=?", (saved_u,))
+    r = c.fetchone(); conn.close()
+    if r:
+        st.session_state.logged_in, st.session_state.username, st.session_state.role, st.session_state.splash_done = True, saved_u, r[0], True
 
 if 'cap1' not in st.session_state:
     st.session_state.cap1, st.session_state.cap2 = random.randint(2, 9), random.randint(1, 8)
@@ -49,8 +58,9 @@ h1, h2, h3, h4 {{ color: {txt} !important; font-weight: 900 !important; }}
 .pro-card {{ background: {card} !important; border: 1px solid {brd}; border-top: 4px solid {brd}; padding: 18px; border-radius: 16px; margin-bottom: 14px; }}
 div[data-baseweb="input"], div[data-baseweb="base-input"] {{ background-color: {inp} !important; border-radius: 12px !important; }}
 input, textarea {{ background-color: {inp} !important; color: {txt} !important; border: 2px solid {brd} !important; border-radius: 12px !important; }}
-div[data-baseweb="input"] button, button[aria-label*="password"] {{ background: transparent !important; border: none !important; }}
-div[data-baseweb="input"] svg, button[aria-label*="password"] svg {{ fill: {txt} !important; color: {txt} !important; }}
+/* إخفاء كلمة visibility المتداخلة مع أيقونة العين */
+div[data-baseweb="input"] button {{ background: transparent !important; border: none !important; font-size: 0 !important; color: transparent !important; }}
+div[data-baseweb="input"] svg {{ fill: {txt} !important; color: {txt} !important; width: 20px !important; height: 20px !important; }}
 div[data-testid="stAlert"] {{ background-color: {alrt} !important; border: 1px solid {brd} !important; border-radius: 12px !important; }}
 div[data-testid="stAlert"] * {{ color: {txt} !important; }}
 .stButton>button {{ background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%) !important; color: #040711 !important; border-radius: 12px !important; font-weight: 900 !important; border: none !important; }}
@@ -58,15 +68,13 @@ div[data-testid="stAlert"] * {{ color: {txt} !important; }}
 .admin-black-box {{ background-color: #050811 !important; border: 2px solid #00f2fe; border-radius: 18px; padding: 20px; margin-bottom: 18px; }}
 .admin-black-box h3, .admin-black-box p {{ color: #ffffff !important; }}
 </style>""", unsafe_allow_html=True)
+
 def draw_gauge(score):
     bar_col = "#00ff87" if score < 35 else ("#ffbe0b" if score < 70 else "#ff2a85")
-    fig = go.Figure(go.Indicator(
-        mode="gauge+number+delta", value=score,
-        delta={'reference': 50, 'increasing': {'color': "#ff2a85"}, 'decreasing': {'color': "#00ff87"}},
+    fig = go.Figure(go.Indicator(mode="gauge+number+delta", value=score, delta={'reference': 50, 'increasing': {'color': "#ff2a85"}, 'decreasing': {'color': "#00ff87"}},
         title={'text': "🛡️ مؤشر الخطورة والانتشار (%)", 'font': {'size': 18, 'family': 'Cairo'}},
         gauge={'axis': {'range': (0, 100)}, 'bar': {'color': bar_col, 'thickness': 0.35}, 'borderwidth': 2, 'bordercolor': "#00f2fe",
-               'steps': [{'range': (0, 25), 'color': "rgba(0,255,135,0.25)"}, {'range': (25, 50), 'color': "rgba(0,242,254,0.25)"},
-                         {'range': (50, 75), 'color': "rgba(255,190,11,0.3)"}, {'range': (75, 100), 'color': "rgba(255,42,133,0.35)"}]}))
+               'steps': [{'range': (0, 25), 'color': "rgba(0,255,135,0.25)"}, {'range': (25, 50), 'color': "rgba(0,242,254,0.25)"}, {'range': (50, 75), 'color': "rgba(255,190,11,0.3)"}, {'range': (75, 100), 'color': "rgba(255,42,133,0.35)"}]}))
     fig.update_layout(height=260, margin=dict(l=15, r=15, t=45, b=15), template=tpl, paper_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig, use_container_width=True)
 
@@ -93,37 +101,62 @@ if not st.session_state.logged_in and not st.session_state.show_login:
 elif not st.session_state.logged_in and st.session_state.show_login:
     c_b, c_l, c_t = st.columns((1.5, 1, 1))
     with c_b:
-        if st.button("⬅️ الرئيسية", use_container_width=True): st.session_state.show_login = False; st.rerun()
+        if st.button("⬅️ الرئيسية", use_container_width=True): st.session_state.show_login, st.session_state.otp_stage = False, False; st.rerun()
     with c_l:
         if st.button("🌐 EN" if lang=='ar' else "🌐 عربي", key="l2", use_container_width=True): st.session_state.lang = 'en' if lang=='ar' else 'ar'; st.rerun()
     with c_t:
         if st.button("☀️ نهاري" if st.session_state.dark_mode else "🌙 ليلي", key="t2", use_container_width=True): st.session_state.dark_mode = not st.session_state.dark_mode; st.rerun()
-    st.markdown('<div class="hero-box"><div class="hero-icon">🔐</div><h2>بوابة المصادقة المؤمنة (Zero-Trust)</h2><p>تشفير SHA-256 + تحقق بشري (CAPTCHA) + سياسة كلمات مرور قوية</p></div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="hero-box"><div class="hero-icon">🔐</div><h2>بوابة المصادقة الثنائية (2FA Security)</h2><p>تشفير SHA-256 + تحقق بشري + رمز تحقق فوري OTP</p></div>', unsafe_allow_html=True)
     _, c2, _ = st.columns((1, 2.2, 1))
     with c2:
-        if st.session_state.login_attempts >= 3: st.error("🚨 تم قفل الدخول مؤقتاً بعد 3 محاولات خاطئة!")
+        if st.session_state.otp_stage:
+            st.success(f"📩 **رسالة تحقق (2FA):** رمز الدخول المؤقت لحسابك هو: **{st.session_state.otp_code}**")
+            otp_in = st.text_input("أدخل رمز التحقق المكون من 6 أرقام:", max_chars=6)
+            if st.button("✅ تأكيد الرمز والدخول", use_container_width=True):
+                if otp_in.strip() == st.session_state.otp_code:
+                    st.session_state.logged_in = True
+                    st.session_state.username = st.session_state.pending_user
+                    st.session_state.role = st.session_state.pending_role
+                    st.session_state.otp_stage = False
+                    if st.session_state.remember_me:
+                        st.query_params["user"] = st.session_state.username
+                    st.rerun()
+                else:
+                    st.error("❌ رمز التحقق غير صحيح!")
+        elif st.session_state.login_attempts >= 3:
+            st.error("🚨 تم قفل الدخول مؤقتاً بعد 3 محاولات خاطئة!")
         else:
             t1, t2 = st.tabs(("🔐 تسجيل الدخول", "📝 إنشاء حساب جديد مؤمن"))
             with t1:
-                u = st.text_input("اسم المستخدم", key="lu"); p = st.text_input("كلمة المرور", type="password", key="lp")
+                u = st.text_input("اسم المستخدم أو البريد الإلكتروني", key="lu")
+                p = st.text_input("كلمة المرور", type="password", key="lp")
+                rem = st.checkbox("📱 تذكرني على هذا الجهاز (عدم طلب التسجيل مرة أخرى على الهاتف)", value=True)
                 cap = st.number_input(f"🛡️ التحقق البشري: {st.session_state.cap1} + {st.session_state.cap2} = ؟", step=1, key="cl")
-                if st.button("تحقق ودخول", use_container_width=True):
+                if st.button("تحقق وإرسال رمز المصادقة الثنائية", use_container_width=True):
                     if cap != (st.session_state.cap1 + st.session_state.cap2): st.warning("⚠️ إجابة التحقق البشري خاطئة!")
                     else:
                         role = db.login_user(u.strip(), p.strip())
-                        if role: st.session_state.logged_in, st.session_state.username, st.session_state.role, st.session_state.login_attempts = True, u.strip(), role, 0; st.rerun()
+                        if role:
+                            st.session_state.pending_user, st.session_state.pending_role, st.session_state.remember_me = u.strip(), role, rem
+                            st.session_state.otp_code = str(random.randint(100000, 999999))
+                            st.session_state.otp_stage, st.session_state.login_attempts = True, 0
+                            st.rerun()
                         else: st.session_state.login_attempts += 1; st.error(f"❌ بيانات غير صحيحة ({st.session_state.login_attempts}/3)")
             with t2:
-                nu = st.text_input("اختر اسم مستخدم", key="ru"); np = st.text_input("كلمة مرور قوية (8 أحرف + رقم + رمز @#$)", type="password", key="rp")
+                nu = st.text_input("اختر اسم مستخدم أو بريدك الإلكتروني", key="ru")
+                np = st.text_input("كلمة مرور قوية (8 أحرف + رقم + رمز @#$)", type="password", key="rp")
                 if np: st.progress(sum((len(np) >= 8, bool(re.search(r"[0-9]", np)), bool(re.search(r"[!@#$%^&*]", np)))) / 3)
-                sq = st.selectbox("سؤال الأمان:", ("ما اسم مدينتك؟", "ما اسم أول مدرسة؟")); sa = st.text_input("إجابة سؤال الأمان:", key="sa")
+                sq = st.selectbox("سؤال الأمان:", ("ما اسم مدينتك؟", "ما اسم أول مدرسة؟"))
+                sa = st.text_input("إجابة سؤال الأمان:", key="sa")
                 cap_r = st.number_input(f"🛡️ التحقق البشري: {st.session_state.cap1} + {st.session_state.cap2} = ؟", step=1, key="cr")
                 if st.button("إنشاء وتشفير الحساب", use_container_width=True):
                     strong = len(np) >= 8 and re.search(r"[0-9]", np) and re.search(r"[!@#$%^&*]", np)
                     if cap_r != (st.session_state.cap1 + st.session_state.cap2): st.warning("⚠️ إجابة التحقق البشري خاطئة!")
                     elif not strong: st.error("❌ كلمة المرور ضعيفة! أضف 8 أحرف ورقم ورمز خاص (@#$).")
-                    elif nu and sa and db.register_user(nu.strip(), np.strip(), sq, sa): st.success("✅ تم إنشاء حسابك! سجل دخولك الآن.")
+                    elif nu and sa and db.register_user(nu.strip(), np.strip(), sq, sa): st.success("✅ تم إنشاء حسابك! سجل دخولك الآن لتفعيل المصادقة الثنائية.")
                     else: st.warning("⚠️ تأكد من البيانات.")
+
 else:
     st.markdown('<div class="hero-box"><h2>🛡️ مركز العمليات الأمنية الذكي - نظام حارس</h2><p>رصد التهديدات، تحليل الانتشار، والبلاغ التلقائي الفوري</p></div>', unsafe_allow_html=True)
     cu, cl, ct, co = st.columns((2, 1, 1, 1))
@@ -133,7 +166,10 @@ else:
     with ct:
         if st.button("☀️ نهاري" if st.session_state.dark_mode else "🌙 ليلي", key="t3", use_container_width=True): st.session_state.dark_mode = not st.session_state.dark_mode; st.rerun()
     with co:
-        if st.button("🚪 خروج", use_container_width=True): st.session_state.logged_in, st.session_state.show_login = False, False; st.rerun()
+        if st.button("🚪 خروج", use_container_width=True):
+            st.session_state.logged_in, st.session_state.show_login = False, False
+            st.query_params.clear()
+            st.rerun()
 
     with st.expander("⚙️ إعدادات الذكاء الاصطناعي (مفتاح Gemini AI)"):
         api_key = st.text_input("Gemini API Key", value=DEFAULT_API_KEY, type="password")
