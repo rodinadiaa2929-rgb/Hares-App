@@ -55,11 +55,12 @@ h1, h2, h3, h4 {{ color: {txt} !important; font-weight: 800 !important; }}
 .hero-box h1, .hero-box h2, .hero-box h3, .hero-box p, .hero-box span {{ color: #ffffff !important; text-align: center !important; }}
 .hero-icon {{ display: inline-block; font-size: 2.8rem; animation: pulse 2.5s infinite; }}
 .pro-card {{ background: {card} !important; border: 1px solid {brd}; border-top: 4px solid {brd}; padding: 18px; border-radius: 15px; margin-bottom: 14px; }}
-
 /* توحيد ألوان جميع الخانات والقوائم المنسدلة وإخفاء الزر المقطوع تماماً */
 div[data-baseweb="input"], div[data-baseweb="base-input"], div[data-baseweb="select"] > div {{ background-color: {inp} !important; color: {txt} !important; border: 2px solid {brd} !important; border-radius: 12px !important; }}
 input, textarea {{ background-color: {inp} !important; color: {txt} !important; }}
 div[data-baseweb="input"] button {{ display: none !important; }}
+input::-ms-reveal, input::-ms-clear, input::-webkit-contacts-auto-fill-button, input::-webkit-credentials-auto-fill-button {{ display: none !important; visibility: hidden !important; }}
+[data-testid="stTextInput"] button {{ display: none !important; }}
 ul[data-baseweb="menu"], li[role="option"] {{ background-color: {inp} !important; color: {txt} !important; }}
 
 div[data-testid="stAlert"] {{ background-color: {alrt} !important; border: 1px solid {brd} !important; border-radius: 12px !important; }}
