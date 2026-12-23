@@ -7,38 +7,37 @@ def hash_txt(t):
 def init_db():
     conn = sqlite3.connect('hares.db')
     c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS users_v2 (
-        username TEXT PRIMARY KEY, password TEXT, role TEXT,
-        sec_question TEXT, sec_answer TEXT, created_at TEXT)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS users_pro (
+        email TEXT PRIMARY KEY, full_name TEXT, password TEXT, role TEXT, created_at TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS scan_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, scan_type TEXT,
         target TEXT, result TEXT, risk_level TEXT, timestamp TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS reported_links (
         url TEXT PRIMARY KEY, report_count INTEGER, status TEXT, last_seen TEXT)''')
-    c.execute("SELECT * FROM users_v2 WHERE username='admin'")
+    c.execute("SELECT * FROM users_pro WHERE email='admin'")
     if not c.fetchone():
-        c.execute("INSERT INTO users_v2 VALUES (?, ?, ?, ?, ?, ?)",
-                  ('admin', hash_txt('admin123'), 'admin', 'School', hash_txt('egypt'), datetime.now().strftime("%Y-%m-%d %H:%M")))
+        c.execute("INSERT INTO users_pro VALUES (?, ?, ?, ?, ?)",
+                  ('admin', 'مدير النظام', hash_txt('admin123'), 'admin', datetime.now().strftime("%Y-%m-%d %H:%M")))
     conn.commit()
     conn.close()
 
-def register_user(u, p, sq, sa):
+def register_user(full_name, email, password):
     try:
         conn = sqlite3.connect('hares.db')
         c = conn.cursor()
-        c.execute("INSERT INTO users_v2 VALUES (?, ?, ?, ?, ?, ?)",
-                  (u, hash_txt(p), 'user', sq, hash_txt(sa.strip().lower()), datetime.now().strftime("%Y-%m-%d %H:%M")))
+        c.execute("INSERT INTO users_pro VALUES (?, ?, ?, ?, ?)",
+                  (email.strip().lower(), full_name.strip(), hash_txt(password), 'user', datetime.now().strftime("%Y-%m-%d %H:%M")))
         conn.commit(); conn.close()
         return True
     except:
         return False
 
-def login_user(u, p):
+def login_user(email, password):
     conn = sqlite3.connect('hares.db')
     c = conn.cursor()
-    c.execute("SELECT role FROM users_v2 WHERE username=? AND password=?", (u, hash_txt(p)))
+    c.execute("SELECT full_name, role FROM users_pro WHERE email=? AND password=?", (email.strip().lower(), hash_txt(password)))
     r = c.fetchone(); conn.close()
-    return r[0] if r else None
+    return r if r else (None, None)
 
 def log_scan(u, stype, target, res, risk):
     conn = sqlite3.connect('hares.db')
