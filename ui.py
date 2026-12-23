@@ -63,3 +63,6 @@ def draw_gauge(score):
                          {'range': (70, 100), 'color': "rgba(239,68,68,0.2)"})}))
     fig.update_layout(height=230, margin=dict(l=15, r=15, t=40, b=15), template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig, use_container_width=True)
+
+st.session_state.setdefault('splash', False)
+st.session_state.setdefault('logged_in', False)
