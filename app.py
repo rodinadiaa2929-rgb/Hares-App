@@ -1,5 +1,5 @@
 import streamlit as st
-import sqlite3, io, re, random, string
+import sqlite3, io, re, random, string, time
 import pandas as pd
 import plotly.express as px
 from PIL import Image
@@ -10,8 +10,15 @@ import ui
 
 st.set_page_config(page_title="Hares Shield | حارس شيلد", page_icon="🛡️", layout="wide")
 ui.apply_hares_style()
+if not st.session_state.splash and not st.session_state.logged_in:
+    b64 = ui.get_img_b64("poster.png")
+    if b64:
+        st.markdown(f'<div class="splash-wrap"><img src="data:image/png;base64,{b64}" style="width:220px; border-radius:30px; box-shadow:0 0 35px #00d2ff;"><h2 style="color:#00d2ff; margin-top:15px;">Hares Shield | حارس شيلد</h2></div>', unsafe_allow_html=True)
+    time.sleep(2)
+    st.session_state.splash = True
+    st.rerun()
 
-for k, v in (('logged_in', False), ('user_name', ''), ('user_email', ''), ('role', ''), ('auth_page', 'login')):
+for k, v in (('logged_in', False), ('user_name', ''), ('user_email', ''), ('role', ''), ('auth_page', 'login'), ('splash', False)):
     if k not in st.session_state: st.session_state[k] = v
 
 if not st.session_state.logged_in and "u" in st.query_params:
