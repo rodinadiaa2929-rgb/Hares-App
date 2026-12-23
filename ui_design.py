@@ -1,79 +1,132 @@
 import streamlit as st
 import plotly.graph_objects as go
 
-def apply_theme():
+def apply_theme(lang="ar"):
     if 'dark_mode' not in st.session_state:
-        st.session_state.dark_mode = False
+        st.session_state.dark_mode = True
+
+    direction = "rtl" if lang == "ar" else "ltr"
+    align = "right" if lang == "ar" else "left"
 
     if st.session_state.dark_mode:
-        bg, grid_color, txt = "#070b14", "rgba(0, 212, 255, 0.12)", "#f8fafc"
-        input_bg, card, alert_bg, brd = "#1e293b", "#111827", "#1e293b", "#00d4ff"
-        grad = "linear-gradient(135deg, #000428 0%, #004e92 100%)"
+        bg, grid = "#060913", "rgba(0, 242, 254, 0.08)"
+        txt, input_bg = "#f8fafc", "#131b2e"
+        card_bg, alert_bg = "rgba(19, 27, 46, 0.92)", "#17223b"
+        brd = "#00f2fe"
+        grad = "linear-gradient(135deg, #091e3a 0%, #005bea 50%, #00c6fb 100%)"
         tpl = "plotly_dark"
     else:
-        bg, grid_color, txt = "#f0f4f8", "rgba(47, 128, 237, 0.10)", "#0f172a"
-        input_bg, card, alert_bg, brd = "#ffffff", "#ffffff", "#dbeafe", "#2f80ed"
-        grad = "linear-gradient(135deg, #091e3a 0%, #2f80ed 100%)"
+        bg, grid = "#f1f5f9", "rgba(37, 99, 235, 0.08)"
+        txt, input_bg = "#0f172a", "#ffffff"
+        card_bg, alert_bg = "#ffffff", "#dbeafe"
+        brd = "#2563eb"
+        grad = "linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #0284c7 100%)"
         tpl = "plotly_white"
 
     st.markdown(f"""
         <style>
         @import url('https://googleapis.com');
-        @keyframes moveGrid {{ 0% {{ background-position: 0 0; }} 100% {{ background-position: 50px 50px; }} }}
-        @keyframes floatObj {{ 0%, 100% {{ transform: translateY(0px) rotate(0deg); }} 50% {{ transform: translateY(-20px) rotate(180deg); }} }}
+        @keyframes moveGrid {{ 0% {{ background-position: 0 0; }} 100% {{ background-position: 60px 60px; }} }}
+        @keyframes pulseShield {{ 0%, 100% {{ transform: scale(1); }} 50% {{ transform: scale(1.15); }} }}
+        @keyframes spinRadar {{ 0% {{ transform: rotate(0deg); }} 100% {{ transform: rotate(360deg); }} }}
+        @keyframes floatOrb {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-25px); }} }}
+        @keyframes slideUp {{ from {{ opacity: 0; transform: translateY(18px); }} to {{ opacity: 1; transform: translateY(0); }} }}
 
-        .floating-shapes {{ position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }}
-        .shape {{ position: absolute; border: 2px solid {brd}; opacity: 0.2; animation: floatObj 8s infinite ease-in-out; }}
-        .s1 {{ width: 70px; height: 70px; border-radius: 50%; top: 15%; left: 10%; }}
-        .s2 {{ width: 50px; height: 50px; border-radius: 12px; top: 65%; left: 20%; }}
+        .cyber-orbs {{ position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }}
+        .orb {{ position: absolute; border-radius: 50%; filter: blur(45px); opacity: 0.2; animation: floatOrb 8s infinite ease-in-out; }}
+        .o1 {{ width: 240px; height: 240px; background: {brd}; top: 10%; left: 5%; }}
+        .o2 {{ width: 280px; height: 280px; background: #10b981; bottom: 10%; right: 5%; animation-duration: 11s; }}
 
         .stApp {{
             background-color: {bg} !important;
-            background-image: linear-gradient({grid_color} 1.5px, transparent 1.5px), linear-gradient(90deg, {grid_color} 1.5px, transparent 1.5px) !important;
-            background-size: 50px 50px !important;
-            animation: moveGrid 5s linear infinite !important;
+            background-image: linear-gradient({grid} 1.5px, transparent 1.5px), linear-gradient(90deg, {grid} 1.5px, transparent 1.5px) !important;
+            background-size: 60px 60px !important;
+            animation: moveGrid 6s linear infinite !important;
             color: {txt} !important;
             font-family: 'Cairo', sans-serif !important;
-            direction: rtl;
-            text-align: right;
+            direction: {direction};
+            text-align: {align};
         }}
 
-        /* إخفاء الشريط الجانبي تماماً لمنع تداخل الكلام على الموبايل */
         section[data-testid="stSidebar"], button[data-testid="collapsedControl"] {{ display: none !important; }}
+        p, label, span, div, li {{ color: {txt} !important; font-family: 'Cairo', sans-serif !important; }}
+        h1, h2, h3, h4 {{ color: {txt} !important; font-weight: 800 !important; }}
 
-        div[data-testid="stAlert"] {{ background-color: {alert_bg} !important; border: 1px solid {brd} !important; }}
-        div[data-testid="stAlert"] * {{ color: {txt} !important; }}
+        .hero-box {{
+            background: {grad} !important;
+            padding: 28px 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+            animation: slideUp 0.6s ease-out;
+        }}
+        .hero-box h1, .hero-box h2, .hero-box h3, .hero-box p, .hero-box span {{ color: #ffffff !important; text-align: center !important; }}
+        .hero-icon {{ display: inline-block; font-size: 2.8rem; animation: pulseShield 2.5s infinite ease-in-out; }}
 
-        div[data-baseweb="input"], div[data-baseweb="base-input"] {{ background-color: {input_bg} !important; border-radius: 10px !important; }}
-        input, textarea {{ background-color: {input_bg} !important; color: {txt} !important; border: 2px solid {brd} !important; border-radius: 10px !important; }}
+        .pro-card {{
+            background: {card_bg} !important;
+            border: 1px solid {brd};
+            border-top: 5px solid {brd};
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+            animation: slideUp 0.7s ease-out;
+        }}
+        .pro-card:hover {{ transform: translateY(-6px); }}
+        .anim-icon {{ display: inline-block; font-size: 1.7rem; animation: pulseShield 2.8s infinite; }}
+        .radar-spin {{ display: inline-block; font-size: 1.7rem; animation: spinRadar 4s linear infinite; }}
+
+        div[data-baseweb="input"], div[data-baseweb="base-input"] {{ background-color: {input_bg} !important; border-radius: 12px !important; }}
+        input, textarea {{ background-color: {input_bg} !important; color: {txt} !important; border: 2px solid {brd} !important; border-radius: 12px !important; }}
         div[data-baseweb="input"] button, button[aria-label*="password"] {{ background: transparent !important; border: none !important; }}
         div[data-baseweb="input"] svg, button[aria-label*="password"] svg {{ fill: {txt} !important; color: {txt} !important; }}
 
-        p, h1, h2, h3, h4, label, span {{ color: {txt} !important; direction: rtl; text-align: right; word-wrap: break-word !important; }}
-        .main-header {{ background: {grad} !important; padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 15px; }}
-        .main-header h1, .main-header h2, .main-header p {{ color: #ffffff !important; text-align: center !important; }}
-        .feature-card {{ background-color: {card} !important; border-right: 5px solid {brd}; padding: 15px; border-radius: 12px; margin-bottom: 12px; }}
-        .stButton>button {{ background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%) !important; color: #091e3a !important; border-radius: 10px !important; font-weight: bold !important; border: none !important; }}
+        div[data-testid="stAlert"] {{ background-color: {alert_bg} !important; border: 1px solid {brd} !important; border-radius: 12px !important; }}
+        div[data-testid="stAlert"] * {{ color: {txt} !important; }}
 
-        @media (max-width: 768px) {{
-            .main-header h1 {{ font-size: 1.35rem !important; }}
-            .main-header h2 {{ font-size: 1.15rem !important; }}
-            .main-header p {{ font-size: 0.85rem !important; }}
-            .block-container {{ padding: 1rem 0.7rem !important; }}
-            button[data-baseweb="tab"] {{ font-size: 0.8rem !important; padding: 6px 8px !important; }}
+        .stButton>button {{
+            background: linear-gradient(90deg, #00b09b 0%, #96c93d 100%) !important;
+            color: #060913 !important;
+            border-radius: 12px !important;
+            font-weight: 800 !important;
+            border: none !important;
+            padding: 10px 20px !important;
+        }}
+        .stButton>button p {{ color: #060913 !important; font-weight: 800 !important; }}
+
+        .status-badge {{
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid #10b981;
+            color: #10b981 !important;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
         }}
         </style>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="floating-shapes"><div class="shape s1"></div><div class="shape s2"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="cyber-orbs"><div class="orb o1"></div><div class="orb o2"></div></div>', unsafe_allow_html=True)
     return tpl
 
-def draw_gauge(score, tpl):
+def draw_gauge(score, tpl, lang="ar"):
+    title_txt = "مؤشر الخطورة (%)" if lang == "ar" else "Cyber Risk Score (%)"
     fig = go.Figure(go.Indicator(
         mode="gauge+number", value=score,
-        title={'text': "نسبة الخطورة (%)", 'font': {'size': 16, 'family': 'Cairo'}},
-        gauge={'axis': {'range': (0, 100)}, 'bar': {'color': "#00d4ff"},
-               'steps': [{'range': (0, 40), 'color': "#2ecc71"}, {'range': (40, 75), 'color': "#f1c40f"}, {'range': (75, 100), 'color': "#e74c3c"}]}
+        title={'text': title_txt, 'font': {'size': 18, 'family': 'Cairo'}},
+        gauge={
+            'axis': {'range': (0, 100)},
+            'bar': {'color': "#00f2fe"},
+            'steps': [
+                {'range': (0, 35), 'color': "#10b981"},
+                {'range': (35, 70), 'color': "#f59e0b"},
+                {'range': (70, 100), 'color': "#ef4444"}
+            ]
+        }
     ))
-    fig.update_layout(height=230, margin=dict(l=10, r=10, t=35, b=10), template=tpl)
+    fig.update_layout(height=240, margin=dict(l=15, r=15, t=40, b=15), template=tpl)
     st.plotly_chart(fig, use_container_width=True)

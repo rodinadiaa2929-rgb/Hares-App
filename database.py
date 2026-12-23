@@ -1,80 +1,62 @@
 import sqlite3
 import hashlib
+from datetime import datetime
 
-# تشفير كلمات المرور لحماية بيانات المستخدمين
-def hash_password(password):
-    return hashlib.sha256(password.encode()).hexdigest()
+def hash_text(text):
+    return hashlib.sha256(text.encode()).hexdigest()
 
-# إنشاء قاعدة البيانات والجداول
 def init_db():
     conn = sqlite3.connect('hares.db')
     c = conn.cursor()
-    
-    # جدول المستخدمين والصلاحيات
-    c.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL,
-            role TEXT NOT NULL DEFAULT 'user'
-        )
-    ''')
-    
-    # جدول سجل الفحوصات لتحليل البيانات
-    c.execute('''
-        CREATE TABLE IF NOT EXISTS scan_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT NOT NULL,
-            scan_type TEXT NOT NULL,
-            content TEXT NOT NULL,
-            result TEXT NOT NULL,
-            risk_level TEXT NOT NULL,
-            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    
-    # حساب مدير النظام الافتراضي (admin / admin123)
-    admin_pass = hash_password("admin123")
-    c.execute('''
-        INSERT OR IGNORE INTO users (username, password, role) 
-        VALUES ('admin', ?, 'admin')
-    ''', (admin_pass,))
-    
+    c.execute('''CREATE TABLE IF NOT EXISTS users_v2 (
+                    username TEXT PRIMARY KEY,
+                    password TEXT,
+                    role TEXT,
+                    sec_question TEXT,
+                    sec_answer TEXT,
+                    created_at TEXT
+                )''')
+    c.execute('''CREATE TABLE IF NOT EXISTS scan_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT,
+                    scan_type TEXT,
+                    target TEXT,
+                    result TEXT,
+                    risk_level TEXT,
+                    timestamp TEXT
+                )''')
+    c.execute("SELECT * FROM users_v2 WHERE username='admin'")
+    if not c.fetchone():
+        c.execute("INSERT INTO users_v2 VALUES (?, ?, ?, ?, ?, ?)",
+                  ('admin', hash_text('admin123'), 'admin', 'School', hash_text('egypt'), datetime.now().strftime("%Y-%m-%d %H:%M")))
     conn.commit()
     conn.close()
 
-# تسجيل مستخدم جديد
-def register_user(username, password):
-    conn = sqlite3.connect('hares.db')
-    c = conn.cursor()
+def register_user(username, password, sec_q, sec_a):
     try:
-        c.execute('INSERT INTO users (username, password, role) VALUES (?, ?, ?)', 
-                  (username, hash_password(password), 'user'))
+        conn = sqlite3.connect('hares.db')
+        c = conn.cursor()
+        c.execute("INSERT INTO users_v2 VALUES (?, ?, ?, ?, ?, ?)",
+                  (username, hash_text(password), 'user', sec_q, hash_text(sec_a.strip().lower()), datetime.now().strftime("%Y-%m-%d %H:%M")))
         conn.commit()
-        return True
-    except sqlite3.IntegrityError:
-        return False
-    finally:
         conn.close()
+        return True
+    except:
+        return False
 
-# التحقق من تسجيل الدخول
 def login_user(username, password):
     conn = sqlite3.connect('hares.db')
     c = conn.cursor()
-    c.execute('SELECT role FROM users WHERE username = ? AND password = ?', 
-              (username, hash_password(password)))
-    user = c.fetchone()
+    c.execute("SELECT role FROM users_v2 WHERE username=? AND password=?", (username, hash_text(password)))
+    row = c.fetchone()
     conn.close()
-    return user[0] if user else None
+    return row[0] if row else None
 
-# حفظ نتيجة الفحص
-def log_scan(username, scan_type, content, result, risk_level):
+def log_scan(username, scan_type, target, result, risk_level):
     conn = sqlite3.connect('hares.db')
     c = conn.cursor()
-    c.execute('''
-        INSERT INTO scan_logs (username, scan_type, content, result, risk_level)
-        VALUES (?, ?, ?, ?, ?)
-    ''', (username, scan_type, content, result, risk_level))
+    c.execute("INSERT INTO scan_logs (username, scan_type, target, result, risk_level, timestamp) VALUES (?, ?, ?, ?, ?, ?)",
+              (username, scan_type, target, result, risk_level, datetime.now().strftime("%Y-%m-%d %H:%M")))
     conn.commit()
     conn.close()
 
