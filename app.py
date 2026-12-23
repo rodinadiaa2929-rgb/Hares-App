@@ -59,8 +59,9 @@ h1, h2, h3, h4 {{ color: {txt} !important; font-weight: 900 !important; }}
 div[data-baseweb="input"], div[data-baseweb="base-input"] {{ background-color: {inp} !important; border-radius: 12px !important; }}
 input, textarea {{ background-color: {inp} !important; color: {txt} !important; border: 2px solid {brd} !important; border-radius: 12px !important; }}
 /* إخفاء كلمة visibility المتداخلة مع أيقونة العين */
-div[data-baseweb="input"] button {{ background: transparent !important; border: none !important; font-size: 0 !important; color: transparent !important; }}
-div[data-baseweb="input"] svg {{ fill: {txt} !important; color: {txt} !important; width: 20px !important; height: 20px !important; }}
+div[data-baseweb="input"] button {{ background: transparent !important; border: none !important; box-shadow: none !important; width: 38px !important; overflow: hidden !important; position: relative !important; color: transparent !important; }}
+div[data-baseweb="input"] button::after {{ content: "👁️"; font-size: 18px; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: {txt} !important; }}
+div[data-baseweb="input"] svg {{ display: none !important; }}
 div[data-testid="stAlert"] {{ background-color: {alrt} !important; border: 1px solid {brd} !important; border-radius: 12px !important; }}
 div[data-testid="stAlert"] * {{ color: {txt} !important; }}
 .stButton>button {{ background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%) !important; color: #040711 !important; border-radius: 12px !important; font-weight: 900 !important; border: none !important; }}
