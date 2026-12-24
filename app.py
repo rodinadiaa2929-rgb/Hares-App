@@ -17,7 +17,7 @@ for k, v in (('logged_in', False), ('user_name', ''), ('user_email', ''), ('role
 
 if not st.session_state.logged_in and "u" in st.query_params:
     em = st.query_params["u"]
-    conn = sqlite3.connect('hares.db'); c = conn.cursor()
+    conn = sqlite3.connect('hares_final.db'); c = conn.cursor()
     c.execute("SELECT full_name, role FROM users_v3 WHERE email=?", (em,))
     r = c.fetchone(); conn.close()
     if r:
@@ -150,7 +150,7 @@ else:
 
     # 2. لوحة Cyber AI Dashboard المطابقة للصورة الثانية
     with tabs[1]:
-        conn = sqlite3.connect('hares.db'); df = pd.read_sql_query("SELECT * FROM scan_logs", conn); conn.close()
+        conn = sqlite3.connect('hares_final.db'); df = pd.read_sql_query("SELECT * FROM scan_logs", conn); conn.close()
         m1, m2, m3 = st.columns(3)
         with m1: st.markdown(f'<div class="blue-grad-card"><p style="margin:0;">Security Score</p><h1 style="margin:0;">97%</h1><small>Optimal Protection</small></div>', unsafe_allow_html=True)
         with m2: st.markdown(f'<div class="blue-grad-card"><p style="margin:0;">Total Scans Done</p><h1 style="margin:0;">{len(df)}</h1><small>Active Monitoring</small></div>', unsafe_allow_html=True)
